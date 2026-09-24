@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URL Shortener — Noufil Naveed</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    p.subtitle {
+      color: #a1a1aa;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .card {
+      background: #111;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 999px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #fff;
+    }
+
+    button {
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: none;
+      background: #fff;
+      color: #000;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #d4d4d8;
+    }
+
+    #result {
+      margin-top: 24px;
+      text-align: center;
+      word-break: break-all;
+      min-height: 24px;
+    }
+
+    #result a {
+      color: #60a5fa;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    #result a:hover {
+      text-decoration: underline;
+    }
+
+    .error {
+      color: #f87171;
+    }
+
+    footer {
+      margin-top: 40px;
+      color: #52525b;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    footer a {
+      color: #a1a1aa;
+    }
+  </style>
+</head>
+<body>
+  <h1>URL Shortener</h1>
+  <p class="subtitle">Paste a long link. Get a short one back.</p>
+
+  <div class="card">
+    <div class="input-row">
+      <input type="text" id="urlInput" placeholder="https://your-long-link.com/..." />
+      <button onclick="shortenUrl()">Shorten</button>
+    </div>
+    <div id="result"></div>
+  </div>
+
+  <footer>
+    Built by <a href="https://noufilnaveed.com" target="_blank">Noufil Naveed</a>
+  </footer>
+
+  <script>
+    async function shortenUrl() {
+      const input = document.getElementById("urlInput");
+      const resultDiv = document.getElementById("result");
+      const original_url = input.value.trim();
+
+      if (!original_url) {
+        resultDiv.innerHTML = '<span class="error">Please enter a URL.</span>';
+        return;
+      }
+
+      resultDiv.innerText = "Shortening...";
+
+      try {
+        const res = await fetch("/shorten", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ original_url }),
+        });
+
+        const data = await res.json();
+
+        if (data.short_code) {
+          const shortUrl = window.location.origin + "/" + data.short_code;
+          resultDiv.innerHTML = `Your short link: <a href="${shortUrl}" target="_blank">${shortUrl}</a>`;
+        } else {
+          resultDiv.innerHTML = `<span class="error">${data.error || "Something went wrong."}</span>`;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = '<span class="error">Could not reach the server.</span>';
+      }
+    }
+
+    document.getElementById("urlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") shortenUrl();
+    });
+  </script>
+</body>
+</html>
